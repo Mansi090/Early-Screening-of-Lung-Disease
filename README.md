@@ -1,24 +1,33 @@
-# Early-Screening-of-Lung-Disease
-Early-Screening-of-Lung-Disease-using-Deep-Learning
-Lung Cancer Prediction
-This project focuses on developing a machine learning model to predict lung cancer using a dataset. The notebook includes data preprocessing, exploratory data analysis (EDA), feature engineering, model building, and evaluation.
+# Lung Segmentation in Chest X-rays
 
-Features
-Data preprocessing: Handling missing values, encoding categorical features, and scaling numerical data.
-Exploratory Data Analysis (EDA): Visualizing data trends and relationships.
-Model Training: Implementation of machine learning algorithms for prediction.
-Model Evaluation: Metrics such as accuracy, precision, recall, and F1-score to evaluate performance.
-Prerequisites
-Python 3.7 or above
-Jupyter Notebook
-Libraries:
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-Results
-Summarize the key results, such as the model's performance metrics, and include any important observations from the analysis.
+A residual U-Net, written from scratch in PyTorch, that outlines the lungs in a chest X-ray. Finding the lung area is a common first step before screening for disease.
 
-Contributing
-Contributions are welcome! Feel free to fork the repository and submit pull requests.
+## How it works
+
+1. **Data:** 704 chest X-rays with matching lung masks, resized to 512 × 512 and normalized with Albumentations.
+2. **Model:** an encoder-decoder with residual blocks, skip connections and transposed convolutions for upsampling.
+3. **Loss:** binary cross-entropy + Dice + Jaccard, so the model learns both per-pixel accuracy and overall shape.
+4. **Training:** Adam at a learning rate of 1e-4, a scheduler that lowers it when progress stalls, and 20 epochs.
+
+## Results
+
+Scores on the **training images** after 20 epochs:
+
+| Metric | Score |
+|---|---|
+| Dice | 0.96 |
+| IoU | 0.93 |
+| Pixel accuracy | 0.98 |
+
+> **Note:** the notebook's `valid_dl` loader reads the training set by mistake, so its "val" scores are not from unseen images. The 15% validation split already exists as `valid_ds`. The next step is to load that split and train again.
+
+## Run it
+
+```bash
+pip install torch torchvision albumentations numpy pillow matplotlib tqdm jupyter
+jupyter notebook LungCancer.ipynb
+```
+
+Put the images in `Lung Segmentation/CXR_png` and the masks in `Lung Segmentation/masks`. A GPU is recommended.
+
+*A learning project. Not for medical use.*
